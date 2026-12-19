@@ -2,6 +2,16 @@
 
 const requiredEnvironmentVariables = ['MONGODB_URI', 'JWT_SECRET'];
 
+const cookieSameSite = (
+  process.env.COOKIE_SAME_SITE || 'lax'
+).toLowerCase();
+
+if (!['strict', 'lax', 'none'].includes(cookieSameSite)) {
+  throw new Error(
+    'COOKIE_SAME_SITE must be strict, lax, or none.'
+  );
+}
+
 export const validateEnvironment = () => {
   const missingVariables = requiredEnvironmentVariables.filter(
     (variable) => !process.env[variable]
@@ -10,6 +20,12 @@ export const validateEnvironment = () => {
   if (missingVariables.length > 0) {
     throw new Error(
       `Missing required environment variables: ${missingVariables.join(', ')}`
+    );
+  }
+
+  if (cookieSameSite === 'none' && process.env.COOKIE_SECURE !== 'true') {
+    throw new Error(
+      'COOKIE_SECURE must be true when COOKIE_SAME_SITE is none.'
     );
   }
 };
@@ -22,4 +38,5 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
   cookieSecure: process.env.COOKIE_SECURE === 'true',
+  cookieSameSite,
 };
