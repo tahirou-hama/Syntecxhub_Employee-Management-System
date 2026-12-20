@@ -1,13 +1,13 @@
+import { Navigate, Route, Routes } from "react-router-dom";
 
-import { Navigate, Route, Routes } from 'react-router-dom';
+import LoginPage from "./pages/auth/LoginPage";
+import DashboardPage from "./pages/dashboard/DashboardPage";
+import EmployeesPage from "./pages/employees/EmployeesPage";
+import CategoriesPage from "./pages/categories/CategoriesPage";
 
-import LoginPage from './pages/auth/LoginPage';
-import DashboardPage from './pages/dashboard/DashboardPage';
-import EmployeesPage from './pages/employees/EmployeesPage';
-
-import DashboardLayout from './layouts/DashboardLayout';
-import PublicRoute from './routes/PublicRoute';
-import ProtectedRoute from './routes/ProtectedRoute';
+import DashboardLayout from "./layouts/DashboardLayout";
+import PublicRoute from "./routes/PublicRoute";
+import ProtectedRoute from "./routes/ProtectedRoute";
 
 function App() {
   return (
@@ -20,6 +20,7 @@ function App() {
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/employees" element={<EmployeesPage />} />
+          <Route path="/categories" element={<CategoriesPage />} />
         </Route>
       </Route>
 
