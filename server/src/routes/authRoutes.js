@@ -5,6 +5,8 @@ import {
   login,
   logout,
   getCurrentAdmin,
+  updateProfile,
+  changePassword,
 } from '../controllers/authController.js';
 
 import authenticateAdmin from '../middleware/authMiddleware.js';
@@ -27,7 +29,9 @@ const loginLimiter = rateLimit({
 router.post('/login', loginLimiter, login);
 router.post('/logout', logout);
 
-// Protected authentication endpoint
+// Protected authentication and profile endpoints
 router.get('/me', authenticateAdmin, getCurrentAdmin);
+router.patch('/profile', authenticateAdmin, updateProfile);
+router.patch('/password', authenticateAdmin, changePassword);
 
 export default router;

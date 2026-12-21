@@ -1,3 +1,4 @@
+
 import {
   useCallback,
   useEffect,
@@ -53,6 +54,13 @@ export function AuthProvider({ children }) {
     return authenticatedAdmin;
   }, []);
 
+  const updateAdmin = useCallback((updatedAdmin) => {
+    setAdmin((currentAdmin) => ({
+      ...currentAdmin,
+      ...updatedAdmin,
+    }));
+  }, []);
+
   const logout = useCallback(async () => {
     await authService.logout();
     setAdmin(null);
@@ -64,9 +72,10 @@ export function AuthProvider({ children }) {
       loading,
       isAuthenticated: Boolean(admin),
       login,
+      updateAdmin,
       logout,
     }),
-    [admin, loading, login, logout]
+    [admin, loading, login, updateAdmin, logout]
   );
 
   return (
