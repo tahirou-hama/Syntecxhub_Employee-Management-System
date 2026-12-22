@@ -9,21 +9,48 @@ import {
 } from '../controllers/employeeController.js';
 
 import authenticateAdmin from '../middleware/authMiddleware.js';
+import authorize from '../middleware/authorize.js';
+import { PERMISSIONS } from '../constants/roles.js';
 
 const router = Router();
 
-// All employee endpoints require admin authentication.
-router.use(authenticateAdmin);
+// View employees: all four roles.
+router.get(
+  '/',
+  authenticateAdmin,
+  authorize(PERMISSIONS.EMPLOYEES_READ),
+  getEmployees
+);
 
-// Employee listing and creation
-router.route('/')
-  .get(getEmployees)
-  .post(createEmployee);
+router.get(
+  '/:id',
+  authenticateAdmin,
+  authorize(PERMISSIONS.EMPLOYEES_READ),
+  getEmployeeById
+);
 
-// Individual employee operations
-router.route('/:id')
-  .get(getEmployeeById)
-  .put(updateEmployee)
-  .delete(deleteEmployee);
+// Create employees: Super Admin, HR Manager, HR Staff.
+router.post(
+  '/',
+  authenticateAdmin,
+  authorize(PERMISSIONS.EMPLOYEES_CREATE),
+  createEmployee
+);
+
+// Update employees: Super Admin, HR Manager, HR Staff.
+router.put(
+  '/:id',
+  authenticateAdmin,
+  authorize(PERMISSIONS.EMPLOYEES_UPDATE),
+  updateEmployee
+);
+
+// Delete employees: Super Admin and HR Manager only.
+router.delete(
+  '/:id',
+  authenticateAdmin,
+  authorize(PERMISSIONS.EMPLOYEES_DELETE),
+  deleteEmployee
+);
 
 export default router;

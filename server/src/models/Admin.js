@@ -1,5 +1,8 @@
+
 import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
+
+import { ROLES } from '../constants/roles.js';
 
 const SALT_ROUNDS = 12;
 
@@ -31,14 +34,18 @@ const adminSchema = new mongoose.Schema(
       maxlength: [72, 'Password cannot exceed 72 characters.'],
       select: false,
       validate: {
-        validator: (value) => Buffer.byteLength(value || '', 'utf8') <= 72,
+        validator: (value) =>
+          Buffer.byteLength(value || '', 'utf8') <= 72,
         message: 'Password cannot exceed 72 bytes.',
       },
     },
     role: {
       type: String,
-      enum: ['admin'],
-      default: 'admin',
+      enum: {
+        values: Object.values(ROLES),
+        message: 'Invalid user role.',
+      },
+      default: ROLES.HR_STAFF,
     },
     isActive: {
       type: Boolean,
@@ -50,7 +57,7 @@ const adminSchema = new mongoose.Schema(
   }
 );
 
-// Hash the password before saving a new admin or changing a password.
+// Hash the password before saving a new account or changing its password.
 adminSchema.pre('save', async function () {
   if (!this.isModified('password')) {
     return;

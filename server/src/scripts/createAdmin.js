@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 
 import { env, validateEnvironment } from '../config/env.js';
 import Admin from '../models/Admin.js';
+import { ROLES } from '../constants/roles.js';
 
 const createAdmin = async () => {
   try {
@@ -24,7 +25,7 @@ const createAdmin = async () => {
     });
 
     if (existingAdmin) {
-      console.log(`An admin account already exists for ${normalizedEmail}.`);
+      console.log(`An account already exists for ${normalizedEmail}.`);
       return;
     }
 
@@ -32,14 +33,15 @@ const createAdmin = async () => {
       name: ADMIN_NAME,
       email: normalizedEmail,
       password: ADMIN_PASSWORD,
+      role: ROLES.SUPER_ADMIN,
     });
 
-    console.log('Admin account created successfully.');
+    console.log('Super Admin account created successfully.');
     console.log(`Name: ${admin.name}`);
     console.log(`Email: ${admin.email}`);
     console.log(`Role: ${admin.role}`);
   } catch (error) {
-    console.error(`Admin creation failed: ${error.message}`);
+    console.error(`Super Admin creation failed: ${error.message}`);
     process.exitCode = 1;
   } finally {
     if (mongoose.connection.readyState !== 0) {
