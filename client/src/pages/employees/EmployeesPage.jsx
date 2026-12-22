@@ -11,6 +11,9 @@ import {
   Trash2,
 } from "lucide-react";
 
+import { useAuth } from "../../context/useAuth";
+import { PERMISSIONS, hasPermission } from "../../constants/permissions";
+
 import employeeService from "../../services/employeeService";
 import categoryService from "../../services/categoryService";
 import EmployeeFormModal from "./EmployeeFormModal";
@@ -18,6 +21,22 @@ import EmployeeDetailsModal from "./EmployeeDetailsModal";
 import DeleteConfirmationModal from "./DeleteConfirmationModal";
 
 function EmployeesPage() {
+  const { admin } = useAuth();
+
+  const canCreateEmployee = hasPermission(
+    admin?.role,
+    PERMISSIONS.EMPLOYEES_CREATE,
+  );
+
+  const canUpdateEmployee = hasPermission(
+    admin?.role,
+    PERMISSIONS.EMPLOYEES_UPDATE,
+  );
+
+  const canDeleteEmployee = hasPermission(
+    admin?.role,
+    PERMISSIONS.EMPLOYEES_DELETE,
+  );
   const [employees, setEmployees] = useState([]);
   const [categories, setCategories] = useState([]);
 
@@ -193,17 +212,19 @@ function EmployeesPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setSuccess("");
-            setShowForm(true);
-          }}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-        >
-          <UserPlus size={18} />
-          Add Employee
-        </button>
+        {canCreateEmployee && (
+          <button
+            type="button"
+            onClick={() => {
+              setSuccess("");
+              setShowForm(true);
+            }}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+          >
+            <UserPlus size={18} />
+            Add Employee
+          </button>
+        )}
       </div>
 
       {success && (
@@ -368,34 +389,38 @@ function EmployeesPage() {
                             View
                           </button>
 
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSuccess("");
-                              setEditingEmployee(employee);
-                            }}
-                            title="Edit employee"
-                            aria-label={`Edit ${employee.firstName} ${employee.lastName}`}
-                            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-amber-600 transition hover:bg-amber-50"
-                          >
-                            <Pencil size={16} />
-                            Edit
-                          </button>
+                          {canUpdateEmployee && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSuccess("");
+                                setEditingEmployee(employee);
+                              }}
+                              title="Edit employee"
+                              aria-label={`Edit ${employee.firstName} ${employee.lastName}`}
+                              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-amber-600 transition hover:bg-amber-50"
+                            >
+                              <Pencil size={16} />
+                              Edit
+                            </button>
+                          )}
 
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setError("");
-                              setSuccess("");
-                              setDeletingEmployee(employee);
-                            }}
-                            title="Delete employee"
-                            aria-label={`Delete ${employee.firstName} ${employee.lastName}`}
-                            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
-                          >
-                            <Trash2 size={16} />
-                            Delete
-                          </button>
+                          {canDeleteEmployee && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setError("");
+                                setSuccess("");
+                                setDeletingEmployee(employee);
+                              }}
+                              title="Delete employee"
+                              aria-label={`Delete ${employee.firstName} ${employee.lastName}`}
+                              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                            >
+                              <Trash2 size={16} />
+                              Delete
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -444,7 +469,7 @@ function EmployeesPage() {
         />
       )}
 
-      {showForm && (
+      {showForm && canCreateEmployee && (
         <EmployeeFormModal
           categories={categories}
           onClose={() => setShowForm(false)}
@@ -453,7 +478,7 @@ function EmployeesPage() {
         />
       )}
 
-      {editingEmployee && (
+      {editingEmployee && canUpdateEmployee && (
         <EmployeeFormModal
           categories={categories}
           initialData={editingEmployee}
@@ -464,7 +489,7 @@ function EmployeesPage() {
         />
       )}
 
-      {deletingEmployee && (
+      {deletingEmployee && canDeleteEmployee && (
         <DeleteConfirmationModal
           employee={deletingEmployee}
           onClose={() => setDeletingEmployee(null)}

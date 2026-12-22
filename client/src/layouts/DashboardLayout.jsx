@@ -1,37 +1,53 @@
-import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
   Tags,
   UserRound,
+  UserCog,
   LogOut,
   Menu,
   X,
-} from 'lucide-react';
+} from "lucide-react";
 
-import { useAuth } from '../context/useAuth';
+import { useAuth } from "../context/useAuth";
+import {
+  PERMISSIONS,
+  ROLE_LABELS,
+  hasPermission,
+} from "../constants/permissions";
 
 const navigationItems = [
   {
-    label: 'Dashboard',
-    path: '/dashboard',
+    label: "Dashboard",
+    path: "/dashboard",
     icon: LayoutDashboard,
+    permission: PERMISSIONS.DASHBOARD_READ,
   },
   {
-    label: 'Employees',
-    path: '/employees',
+    label: "Employees",
+    path: "/employees",
     icon: Users,
+    permission: PERMISSIONS.EMPLOYEES_READ,
   },
   {
-    label: 'Categories',
-    path: '/categories',
+    label: "Categories",
+    path: "/categories",
     icon: Tags,
+    permission: PERMISSIONS.CATEGORIES_READ,
   },
   {
-    label: 'Profile',
-    path: '/profile',
+    label: "User Management",
+    path: "/users",
+    icon: UserCog,
+    permission: PERMISSIONS.USERS_READ,
+  },
+  {
+    label: "Profile",
+    path: "/profile",
     icon: UserRound,
+    permission: PERMISSIONS.PROFILE_READ_SELF,
   },
 ];
 
@@ -41,18 +57,24 @@ function DashboardLayout() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
+
+  const visibleNavigationItems = navigationItems.filter((item) =>
+    hasPermission(admin?.role, item.permission),
+  );
+
+  const roleLabel = ROLE_LABELS[admin?.role] || "User";
 
   const handleLogout = async () => {
     try {
       setLoggingOut(true);
-      setError('');
+      setError("");
 
       await logout();
 
-      navigate('/login', { replace: true });
+      navigate("/login", { replace: true });
     } catch {
-      setError('Unable to log out. Please try again.');
+      setError("Unable to log out. Please try again.");
     } finally {
       setLoggingOut(false);
     }
@@ -64,12 +86,8 @@ function DashboardLayout() {
     <div className="flex h-full flex-col bg-slate-900 text-white">
       <div className="flex h-20 items-center justify-between border-b border-slate-700 px-6">
         <div>
-          <h1 className="text-xl font-bold tracking-tight">
-            Employee MS
-          </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Administration Panel
-          </p>
+          <h1 className="text-xl font-bold tracking-tight">Employee MS</h1>
+          <p className="mt-1 text-xs text-slate-400">Administration Panel</p>
         </div>
 
         <button
@@ -87,7 +105,7 @@ function DashboardLayout() {
           Main menu
         </p>
 
-        {navigationItems.map((item) => {
+        {visibleNavigationItems.map((item) => {
           const Icon = item.icon;
 
           return (
@@ -98,8 +116,8 @@ function DashboardLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${
                   isActive
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? "bg-blue-600 text-white shadow-sm"
+                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
                 }`
               }
             >
@@ -113,15 +131,16 @@ function DashboardLayout() {
       <div className="border-t border-slate-700 p-4">
         <div className="mb-4 flex items-center gap-3 rounded-lg bg-slate-800 p-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 font-semibold">
-            {admin?.name?.charAt(0)?.toUpperCase() || 'A'}
+            {admin?.name?.charAt(0)?.toUpperCase() || "A"}
           </div>
 
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">
-              {admin?.name || 'Administrator'}
+              {admin?.name || "Administrator"}
             </p>
-            <p className="truncate text-xs text-slate-400">
-              {admin?.email}
+            <p className="truncate text-xs text-slate-400">{admin?.email}</p>
+            <p className="mt-1 text-xs font-medium text-blue-300">
+              {roleLabel}
             </p>
           </div>
         </div>
@@ -139,7 +158,7 @@ function DashboardLayout() {
           className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-slate-300 transition hover:bg-red-500/10 hover:text-red-300 disabled:opacity-50"
         >
           <LogOut size={19} />
-          {loggingOut ? 'Logging out...' : 'Logout'}
+          {loggingOut ? "Logging out..." : "Logout"}
         </button>
       </div>
     </div>

@@ -10,6 +10,9 @@ import {
   X,
 } from "lucide-react";
 
+import { useAuth } from "../../context/useAuth";
+import { PERMISSIONS, hasPermission } from "../../constants/permissions";
+
 import categoryService from "../../services/categoryService";
 import CategoryFormModal from "./CategoryFormModal";
 import DeleteCategoryModal from "./DeleteCategoryModal";
@@ -25,6 +28,12 @@ function formatDate(date) {
 }
 
 function CategoriesPage() {
+  const { admin } = useAuth();
+
+  const canManageCategories = hasPermission(
+    admin?.role,
+    PERMISSIONS.CATEGORIES_MANAGE,
+  );
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -200,14 +209,16 @@ function CategoriesPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-        >
-          <Plus size={18} />
-          Add Category
-        </button>
+        {canManageCategories && (
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+          >
+            <Plus size={18} />
+            Add Category
+          </button>
+        )}
       </div>
 
       {error && !formOpen && !editingCategory && (
@@ -344,7 +355,7 @@ function CategoriesPage() {
                 : "Create your first category to get started."}
             </p>
 
-            {!search && (
+            {!search && canManageCategories && (
               <button
                 type="button"
                 onClick={openCreateModal}
@@ -400,27 +411,31 @@ function CategoriesPage() {
 
                       <td className="px-5 py-4">
                         <div className="flex justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(category)}
-                            title="Edit category"
-                            aria-label={`Edit ${category.name}`}
-                            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
-                          >
-                            <Pencil size={15} />
-                            Edit
-                          </button>
+                          {canManageCategories && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(category)}
+                                title="Edit category"
+                                aria-label={`Edit ${category.name}`}
+                                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
+                              >
+                                <Pencil size={15} />
+                                Edit
+                              </button>
 
-                          <button
-                            type="button"
-                            onClick={() => openDeleteModal(category)}
-                            title="Delete category"
-                            aria-label={`Delete ${category.name}`}
-                            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
-                          >
-                            <Trash2 size={15} />
-                            Delete
-                          </button>
+                              <button
+                                type="button"
+                                onClick={() => openDeleteModal(category)}
+                                title="Delete category"
+                                aria-label={`Delete ${category.name}`}
+                                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                              >
+                                <Trash2 size={15} />
+                                Delete
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -437,7 +452,7 @@ function CategoriesPage() {
         )}
       </div>
 
-      {formOpen && (
+      {formOpen && canManageCategories && (
         <CategoryFormModal
           onClose={closeFormModal}
           onSubmit={handleCreateCategory}
@@ -446,7 +461,7 @@ function CategoriesPage() {
         />
       )}
 
-      {editingCategory && (
+      {editingCategory && canManageCategories && (
         <CategoryFormModal
           initialData={editingCategory}
           onClose={closeFormModal}
@@ -456,7 +471,7 @@ function CategoriesPage() {
         />
       )}
 
-      {deletingCategory && (
+      {deletingCategory && canManageCategories && (
         <DeleteCategoryModal
           category={deletingCategory}
           onClose={() => setDeletingCategory(null)}

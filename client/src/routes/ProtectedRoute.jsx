@@ -1,10 +1,11 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../context/useAuth';
+import { hasPermission } from '../constants/permissions';
 import LoadingScreen from '../components/common/LoadingScreen';
 
-function ProtectedRoute() {
-  const { isAuthenticated, loading } = useAuth();
+function ProtectedRoute({ permission }) {
+  const { admin, isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -19,6 +20,10 @@ function ProtectedRoute() {
         state={{ from: location }}
       />
     );
+  }
+
+  if (permission && !hasPermission(admin?.role, permission)) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <Outlet />;
