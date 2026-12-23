@@ -1,321 +1,334 @@
 # Employee Management System
 
-A full-stack **Employee Management System** built with the MERN stack as part of the **SyntecxHub Internship Program**.
+A full-stack **Employee Management System** built with the MERN stack (MongoDB, Express.js, React, and Node.js). The application provides employee and category management, role-based access control, user administration, and dashboard analytics.
 
-The application provides an administrator interface for managing employee records, organizing employees into categories, monitoring workforce statistics, and maintaining administrator account information.
+Developed as part of the **SyntecxHub Internship Program**.
 
 ## Table of Contents
 
 - [Overview](#overview)
-
 - [Features](#features)
-
+- [User Roles and Permissions](#user-roles-and-permissions)
 - [Technology Stack](#technology-stack)
-
 - [Project Architecture](#project-architecture)
-
 - [Getting Started](#getting-started)
-
 - [Environment Configuration](#environment-configuration)
-
-- [Creating the Administrator Account](#creating-the-administrator-account)
-
+- [Creating the Initial Super Admin](#creating-the-initial-super-admin)
 - [Running the Application](#running-the-application)
-
 - [API Documentation](#api-documentation)
-
 - [Testing and Code Quality](#testing-and-code-quality)
-
 - [Security](#security)
-
 - [Future Improvements](#future-improvements)
-
 - [Author](#author)
 
 ## Overview
 
-The Employee Management System is designed to simplify employee administration through a responsive web interface and a RESTful backend API.
+The Employee Management System is designed to help organizations manage employee records and organize workforce information through a secure web application.
 
-Administrators can create, view, update, search, filter, and delete employee records. They can also manage employee categories, monitor dashboard statistics, and update their profile and password.
+It provides:
 
-The project follows a client-server architecture, with React handling the user interface and Node.js/Express providing the backend services. MongoDB Atlas is used for data persistence.
+- Employee registration, updating, viewing, and deletion.
+- Category management and employee categorization.
+- Role-based authorization with four distinct user roles.
+- Super Admin user account management.
+- Dashboard analytics and employee statistics.
+- Secure authentication and protected API endpoints.
+- Responsive user interfaces with appropriate loading, validation, and error states.
+
+The application follows a client-server architecture, with a React frontend communicating with a RESTful Express API backed by MongoDB.
 
 ## Features
 
-### Administrator Authentication
+### 1. Authentication and Profile Management
 
-- Secure administrator login and logout.
-
-- JWT-based authentication using HTTP-only cookies.
-
-- Protected application routes and API endpoints.
-
+- Administrator login and logout.
+- Secure authentication using JSON Web Tokens.
+- HTTP-only authentication cookies.
+- Protected application routes.
+- Authenticated user profile retrieval and updating.
+- Password change functionality.
 - Login rate limiting.
 
-- Session restoration when revisiting the application.
+### 2. Dashboard and Analytics
 
-### Dashboard
+The dashboard provides an overview of workforce information, including:
 
-- Overview of employee statistics.
-
+- Total number of employees.
 - Active and inactive employee counts.
+- Total number of employee categories.
+- Employee distribution by category.
+- Monthly hiring trends over a 12-month period.
+- Recently added employees.
+- Dashboard refresh and error-recovery functionality.
 
-- Category statistics.
+Dashboard information is retrieved through a consolidated backend analytics endpoint using MongoDB aggregation.
 
-- Recent employee records.
-
-- Responsive dashboard layout.
-
-### Employee Management
+### 3. Employee Management
 
 - Create new employee records.
-
 - View employee details.
-
 - Update existing employee information.
-
-- Delete employee records.
-
+- Delete employee records when authorized.
 - Search and filter employees.
+- Paginate employee listings.
+- Assign employees to categories.
+- Manage employee status.
+- Validate employee information.
 
-- Pagination for employee listings.
+Employee operations are controlled by role-based permissions.
 
-- Employee status management.
-
-- Category assignment.
-
-### Category Management
+### 4. Category Management
 
 - Create employee categories.
-
 - View available categories.
-
 - Update category information.
-
 - Delete categories when they are not assigned to employees.
-
 - Prevent duplicate category names.
+- Prevent deletion of categories currently assigned to employees.
+- Validate category information.
 
-### Administrator Profile
+### 5. User Management
 
-- View administrator information.
+User administration is restricted to the Super Admin.
 
-- Update administrator name and email.
+The User Management module supports:
 
-- Change account password.
+- View registered user accounts.
+- View individual user details.
+- Create user accounts.
+- Assign application roles.
+- Update user information and roles.
+- Deactivate user accounts.
+- Reactivate previously deactivated accounts.
+- Protect the current Super Admin from self-demotion or self-deactivation.
+- Protect the last active Super Admin account.
 
-- Validate current password before changing it.
+Account deactivation is implemented as a soft-delete operation. The database record is retained, but the inactive account cannot authenticate.
 
-### User Interface
+### 6. Role-Based Access Control (RBAC)
 
-- Responsive React interface.
+The application implements four roles:
 
-- Reusable components.
+- Super Admin
+- HR Manager
+- HR Staff
+- Viewer
 
+Permissions are enforced on the backend and reflected in the frontend navigation and available actions.
+
+### 7. Responsive User Interface
+
+- Responsive dashboard and management pages.
+- Reusable React components.
 - Form validation and feedback.
+- Loading and error states.
+- Confirmation dialogs for destructive actions.
+- Permission-aware navigation and controls.
 
-- Loading, error, and success states.
+## User Roles and Permissions
 
-- Protected routes and navigation.
+The application uses a role-based permission system to control access to features and operations.
+
+| Feature | Super Admin | HR Manager | HR Staff | Viewer |
+|---|---|---|---|---|
+| View dashboard | Yes | Yes | Yes | Yes |
+| View employees | Yes | Yes | Yes | Yes |
+| Create employees | Yes | Yes | Yes | No |
+| Update employees | Yes | Yes | Yes | No |
+| Delete employees | Yes | Yes | No | No |
+| View categories | Yes | Yes | Yes | Yes |
+| Manage categories | Yes | Yes | No | No |
+| Manage users | Yes | No | No | No |
+| View own profile | Yes | Yes | Yes | Yes |
+| Update own profile | Yes | Yes | Yes | Yes |
+| Reports permission | Yes | Yes | No | Yes |
+
+**Role descriptions**
+
+- **Super Admin:** Has all defined application permissions, including user administration.
+- **HR Manager:** Manages employees and categories, accesses dashboard analytics, and has the reports permission.
+- **HR Staff:** Can view, create, and update employees, but cannot delete employees, manage categories, or administer users.
+- **Viewer:** Has read-only access to employee and category information and can access the dashboard.
+
+The reports permission is defined in the permission system, but a separate reports API/module has not yet been implemented.
 
 ## Technology Stack
 
-| Area | Technologies |
+### Frontend
 
-|---|---|
+- React
+- React Router
+- Vite
+- Axios
+- Tailwind CSS
+- Lucide React
+- Vitest
+- React Testing Library
 
-| Frontend | React.js, JavaScript |
+### Backend
 
-| Build Tool | Vite |
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JSON Web Tokens (JWT)
+- bcrypt
+- Helmet
+- CORS
+- Cookie Parser
+- Node.js test runner
 
-| Styling | Tailwind CSS |
+### Development Tools
 
-| Routing | React Router |
-
-| HTTP Client | Axios |
-
-| Icons | Lucide React |
-
-| Backend | Node.js, Express.js |
-
-| Database | MongoDB Atlas |
-
-| ODM | Mongoose |
-
-| Authentication | JSON Web Token (JWT), bcrypt |
-
-| Security | Helmet, CORS, express-rate-limit |
-
-| Testing | Node.js built-in test runner, Supertest |
-
-| Version Control | Git, GitHub |
+- Git and GitHub
+- ESLint
+- npm
+- MongoDB Atlas
 
 ## Project Architecture
 
-The application follows a client-server architecture:
-
-- **Client:** React frontend responsible for pages, components, navigation, and API communication.
-
-- **Server:** Express REST API responsible for authentication, validation, business logic, and database operations.
-
-- **Database:** MongoDB Atlas stores administrator accounts, employees, and categories.
-
-### Project Structure
+The project follows a client-server architecture.
 
 ```text
-
 Syntecxhub_Employee-Management-System/
-|
-+-- client/
-|   +-- public/
-|   +-- src/
-|   |   +-- assets/
-|   |   +-- components/
-|   |   |   +-- common/
-|   |   |   +-- ui/
-|   |   +-- context/
-|   |   +-- layouts/
-|   |   +-- pages/
-|   |   |   +-- auth/
-|   |   |   +-- categories/
-|   |   |   +-- dashboard/
-|   |   |   +-- employees/
-|   |   |   +-- profile/
-|   |   +-- routes/
-|   |   +-- services/
-|   |   +-- utils/
-|   |   +-- App.jsx
-|   |   +-- index.css
-|   +-- .env.example
-|   +-- package.json
-|
-+-- server/
-|   +-- src/
-|   |   +-- config/
-|   |   +-- controllers/
-|   |   +-- middleware/
-|   |   +-- models/
-|   |   +-- routes/
-|   |   +-- scripts/
-|   |   +-- utils/
-|   |   +-- validators/
-|   +-- tests/
-|   +-- .env.example
-|   +-- package.json
-|
-+-- .gitignore
-+-- README.md
+│
+├── client/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   ├── common/
+│   │   │   └── ui/
+│   │   ├── constants/
+│   │   ├── context/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   │   ├── auth/
+│   │   │   ├── categories/
+│   │   │   ├── dashboard/
+│   │   │   ├── employees/
+│   │   │   ├── profile/
+│   │   │   └── users/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── test/
+│   │   └── utils/
+│   ├── .env.example
+│   └── package.json
+│
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── constants/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── scripts/
+│   │   ├── utils/
+│   │   └── validators/
+│   ├── tests/
+│   ├── .env.example
+│   └── package.json
+│
+└── README.md
 ```
+
+### Frontend responsibilities
+
+- Render the user interface.
+- Handle navigation and protected routes.
+- Manage authentication state.
+- Display employee, category, and user management pages.
+- Display dashboard analytics.
+- Enforce permission-aware interface behavior.
+- Communicate with the backend through Axios services.
+
+### Backend responsibilities
+
+- Expose RESTful API endpoints.
+- Authenticate users.
+- Enforce role-based permissions.
+- Validate incoming requests.
+- Manage employee, category, and user records.
+- Generate dashboard analytics using MongoDB queries and aggregation.
+- Handle errors through centralized middleware.
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure you have the following installed:
+Install the following before running the project:
 
-- Node.js (v24 recommended for this project).
-
+- Node.js (preferably Node.js 24 or a compatible supported release).
 - npm.
-
+- MongoDB Atlas account or a local MongoDB instance.
 - Git.
 
-- A MongoDB Atlas account or compatible MongoDB database.
-
-- A modern web browser.
-
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
-
 git clone https://github.com/tahirou-hama/Syntecxhub_Employee-Management-System.git
-
 ```
 
 Navigate into the project:
 
 ```bash
-
 cd Syntecxhub_Employee-Management-System
-
 ```
 
-### 2. Install Backend Dependencies
+### 2. Install backend dependencies
 
 ```bash
-
 cd server
-
 npm install
-
 ```
 
-### 3. Install Frontend Dependencies
+### 3. Install frontend dependencies
 
 Open another terminal at the project root, then run:
 
 ```bash
-
 cd client
-
 npm install
-
 ```
 
 ## Environment Configuration
 
-The frontend and backend require separate environment files.
+The project uses separate environment configuration files for the backend and frontend.
 
-### Backend Configuration
+### Backend configuration
 
-Create a `.env` file inside the `server/` directory using `.env.example` as a reference.
+Create a `.env` file inside the `server/` directory using `server/.env.example` as a reference.
 
 ```dotenv
-
 NODE_ENV=development
-
 PORT=5000
-
-
-
 MONGODB_URI=mongodb+srv://YOUR_USERNAME:YOUR_PASSWORD@YOUR_CLUSTER.mongodb.net/employee_management?retryWrites=true&w=majority
-
-
-
 CLIENT_URL=http://localhost:5173
-
-
-
 JWT_SECRET=replace_with_a_long_random_secret
-
 JWT_EXPIRES_IN=1d
-
-
-
 COOKIE_SECURE=false
-
 COOKIE_SAME_SITE=lax
-
 ```
 
-Replace the MongoDB connection placeholders with your own database credentials and cluster information.
+Update the MongoDB connection string and JWT secret with your own values.
 
-Use a strong, private JWT secret. Never commit your actual `.env` file.
+### Frontend configuration
 
-### Frontend Configuration
-
-Create a `.env` file inside the `client/` directory:
+Create a `.env` file inside the `client/` directory using `client/.env.example` as a reference.
 
 ```dotenv
-
 VITE_API_URL=http://localhost:5000/api
-
 ```
 
-The frontend uses this URL to communicate with the backend API.
+**Important:** Never commit `.env` files, database credentials, JWT secrets, or other sensitive configuration values to GitHub.
 
-## Creating the Administrator Account
+## Creating the Initial Super Admin
 
-Before creating an administrator account, make sure the backend `.env` file contains the following additional variables:
+The application provides a script for creating the initial Super Admin account.
+
+Before running the script, temporarily add the following variables to `server/.env`:
 
 ```dotenv
 ADMIN_NAME=Your Administrator Name
@@ -323,7 +336,7 @@ ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=YourStrongPassword
 ```
 
-Use your own administrator details and a strong password. These values are read by the administrator creation script.
+Replace these example values with your own administrator details. Use a strong password.
 
 From the `server/` directory, run:
 
@@ -331,226 +344,210 @@ From the `server/` directory, run:
 npm run create-admin
 ```
 
-The script connects to MongoDB Atlas and creates the administrator account. If an account with the same email already exists, it will not create a duplicate.
+The script connects to MongoDB and creates an account with the `super_admin` role.
 
-For security, keep these credentials private, never commit them to Git, and remove the temporary administrator variables from `.env` after creating the account.
+If an account with the same email already exists, the script will not create a duplicate.
 
-Use the resulting credentials to sign in to the application.
+After successfully creating the account, remove the three temporary `ADMIN_*` variables from `server/.env`.
+
+Use the resulting credentials to sign in to the application. Keep them private and never commit them to GitHub.
 
 ## Running the Application
 
-The frontend and backend run independently.
+You need two terminal windows.
 
-### Start the Backend
-
-From the `server/` directory:
+### Terminal 1 — Backend
 
 ```bash
-
+cd server
 npm run dev
-
 ```
 
-The API runs at:
+The backend runs on:
 
-`http://localhost:5000`
+```text
+http://localhost:5000
+```
 
 Health check:
 
-`http://localhost:5000/api/health`
-
-### Start the Frontend
-
-From the `client/` directory:
-
-```bash
-
-npm run dev
-
+```text
+http://localhost:5000/api/health
 ```
 
-Open the application at:
+### Terminal 2 — Frontend
 
-`http://localhost:5173`
+```bash
+cd client
+npm run dev
+```
+
+The frontend is available at:
+
+```text
+http://localhost:5173
+```
+
+Open the frontend URL in your browser and sign in using your administrator account.
 
 ## API Documentation
 
-**Base URL:** `http://localhost:5000/api`
+All endpoints use the following base URL:
 
-Employee and category endpoints require administrator authentication.
+```text
+http://localhost:5000/api
+```
 
-### Authentication and Profile
+### Authentication
 
-| Method | Endpoint | Description | Access |
-
-|---|---|---|---|
-
-| POST | `/auth/login` | Administrator login | Public |
-
-| POST | `/auth/logout` | Administrator logout | Public |
-
-| GET | `/auth/me` | Get current administrator | Protected |
-
-| PATCH | `/auth/profile` | Update administrator profile | Protected |
-
-| PATCH | `/auth/password` | Change administrator password | Protected |
-
-### Employee Management
-
-| Method | Endpoint | Description |
-
+| Method | Endpoint | Access |
 |---|---|---|
+| POST | `/auth/login` | Public (rate limited) |
+| POST | `/auth/logout` | Public |
+| GET | `/auth/me` | Authenticated |
+| PATCH | `/auth/profile` | Authenticated |
+| PATCH | `/auth/password` | Authenticated |
 
-| GET | `/employees` | Retrieve employees |
+### Dashboard
 
-| GET | `/employees/:id` | Retrieve an employee |
-
-| POST | `/employees` | Create an employee |
-
-| PUT | `/employees/:id` | Update an employee |
-
-| DELETE | `/employees/:id` | Delete an employee |
-
-The employee listing endpoint supports search, filtering, and pagination.
-
-### Category Management
-
-| Method | Endpoint | Description |
-
+| Method | Endpoint | Access |
 |---|---|---|
+| GET | `/dashboard/overview` | All authenticated roles with dashboard permission |
 
-| GET | `/categories` | Retrieve categories |
+### Employees
 
-| GET | `/categories/:id` | Retrieve a category |
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/employees` | All four roles |
+| GET | `/employees/:id` | All four roles |
+| POST | `/employees` | Super Admin, HR Manager, HR Staff |
+| PUT | `/employees/:id` | Super Admin, HR Manager, HR Staff |
+| DELETE | `/employees/:id` | Super Admin, HR Manager |
 
-| POST | `/categories` | Create a category |
+### Categories
 
-| PUT | `/categories/:id` | Update a category |
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/categories` | All four roles |
+| GET | `/categories/:id` | All four roles |
+| POST | `/categories` | Super Admin, HR Manager |
+| PUT | `/categories/:id` | Super Admin, HR Manager |
+| DELETE | `/categories/:id` | Super Admin, HR Manager |
 
-| DELETE | `/categories/:id` | Delete a category |
+### User Management
 
-A category assigned to employees cannot be deleted.
+All User Management endpoints are restricted to the Super Admin.
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/users` | Super Admin |
+| GET | `/users/:id` | Super Admin |
+| POST | `/users` | Super Admin |
+| PUT | `/users/:id` | Super Admin |
+| PATCH | `/users/:id/activate` | Super Admin |
+| DELETE | `/users/:id` | Super Admin (soft deactivation) |
 
 ### Health Check
 
-| Method | Endpoint | Description |
-
+| Method | Endpoint | Access |
 |---|---|---|
+| GET | `/health` | Public |
 
-| GET | `/health` | Check API availability |
+The complete health-check URL is `/api/health`.
 
 ## Testing and Code Quality
 
-### Backend Tests
+The project includes backend and frontend automated tests.
 
-The backend uses the Node.js built-in test runner.
+### Backend tests
 
-Run all backend tests:
+From the `server/` directory:
+
+Run the complete test suite:
 
 ```bash
-
-cd server
-
 npm test
-
 ```
 
 Run tests in watch mode:
 
 ```bash
-
 npm run test:watch
-
 ```
 
-### Frontend Linting
+### Frontend tests
+
+From the `client/` directory:
+
+Run all frontend tests once:
 
 ```bash
+npm run test:run
+```
 
-cd client
+Run tests in interactive watch mode:
 
+```bash
+npm test
+```
+
+### Frontend linting
+
+```bash
 npm run lint
-
 ```
 
-### Frontend Production Build
+### Frontend production build
 
 ```bash
-
-cd client
-
 npm run build
-
-```
-
-### Backend Dependency Audit
-
-```bash
-
-cd server
-
-npm audit
-
 ```
 
 ## Security
 
-The application includes several security measures:
+The application incorporates several security measures:
 
-- Password hashing using bcrypt.
-
-- JWT authentication.
-
+- JWT-based authentication.
 - HTTP-only authentication cookies.
-
-- Protected API routes.
-
+- Password hashing with bcrypt.
+- Backend authentication middleware.
+- Role-based authorization middleware.
+- Account activation checks.
 - Login rate limiting.
-
 - Helmet security headers.
+- Configurable CORS.
+- Request body size limits.
+- Input validation.
+- Centralized error handling.
+- Protection against unauthorized user administration.
+- Protection against self-demotion and self-deactivation of the current Super Admin.
+- Protection of the last active Super Admin account.
 
-- CORS configuration with credentials.
-
-- Server-side input validation.
-
-- Unique constraints for administrator email, employee email, and category names.
-
-- Environment-based configuration for sensitive values.
-
-Never commit `.env` files, database credentials, JWT secrets, or administrator passwords.
+Frontend permission checks improve the user experience, but backend authorization remains the security enforcement layer.
 
 ## Future Improvements
 
-Potential enhancements for future development include:
+Potential future enhancements include:
 
-- Role-based access control with multiple administrator roles.
-
-- Employee profile photographs and document uploads.
-
-- Employee attendance and leave management.
-
-- Export employee records to CSV and PDF.
-
-- Advanced reporting and analytics.
-
-- Automated email notifications.
-
-- Deployment and production monitoring.
+- Dedicated reporting and report export functionality.
+- Employee attendance management.
+- Leave management.
+- Payroll management.
+- Employee document management.
+- Advanced analytics and visualization.
+- Automated notifications.
+- Additional audit logging.
 
 ## Author
 
 **Tahirou Moussa Hama**
 
-- GitHub: [tahirou-hama](https://github.com/tahirou-hama/)
-
-- LinkedIn: [Tahirou Moussa Hama](https://linkedin.com/in/-hama/)
-
+- GitHub: [github.com/tahirou-hama](https://github.com/tahirou-hama)
+- LinkedIn: [linkedin.com/in/-hama](https://linkedin.com/in/-hama/)
 - Email: learner22eng@gmail.com
 
 ## Internship Program
 
 Developed as part of the **SyntecxHub Internship Program**.
 
----
-
-_Built with the MERN stack._
+This project demonstrates practical full-stack development using the MERN stack, REST API development, database integration, authentication, role-based authorization, automated testing, and responsive frontend development.
