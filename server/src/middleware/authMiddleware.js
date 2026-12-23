@@ -1,3 +1,4 @@
+
 import jwt from 'jsonwebtoken';
 
 import Admin from '../models/Admin.js';
@@ -15,7 +16,6 @@ const authenticateAdmin = async (req, res, next) => {
 
   let decoded;
 
-  // Verify the JWT before accessing the database.
   try {
     decoded = jwt.verify(token, env.jwtSecret);
   } catch {
@@ -25,7 +25,7 @@ const authenticateAdmin = async (req, res, next) => {
     });
   }
 
-  if (!decoded.sub || decoded.role !== 'admin') {
+  if (!decoded.sub) {
     return res.status(401).json({
       success: false,
       message: 'Invalid authentication token.',
@@ -35,14 +35,14 @@ const authenticateAdmin = async (req, res, next) => {
   try {
     const admin = await Admin.findById(decoded.sub);
 
-    if (!admin || !admin.isActive || admin.role !== 'admin') {
+    if (!admin || !admin.isActive) {
       return res.status(401).json({
         success: false,
-        message: 'Admin account is unavailable. Please log in again.',
+        message: 'Account is unavailable. Please log in again.',
       });
     }
 
-    // Make the authenticated admin available to protected controllers.
+    // The database is the source of truth for the user's current role.
     req.admin = admin;
 
     next();

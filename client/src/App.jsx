@@ -1,4 +1,3 @@
-
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import LoginPage from './pages/auth/LoginPage';
@@ -6,10 +5,13 @@ import DashboardPage from './pages/dashboard/DashboardPage';
 import EmployeesPage from './pages/employees/EmployeesPage';
 import CategoriesPage from './pages/categories/CategoriesPage';
 import ProfilePage from './pages/profile/ProfilePage';
+import UsersPage from './pages/users/UsersPage';
 
 import DashboardLayout from './layouts/DashboardLayout';
 import PublicRoute from './routes/PublicRoute';
 import ProtectedRoute from './routes/ProtectedRoute';
+
+import { PERMISSIONS } from './constants/permissions';
 
 function App() {
   return (
@@ -24,6 +26,15 @@ function App() {
           <Route path="/employees" element={<EmployeesPage />} />
           <Route path="/categories" element={<CategoriesPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+
+          {/* Super Admin user management */}
+          <Route
+            element={
+              <ProtectedRoute permission={PERMISSIONS.USERS_READ} />
+            }
+          >
+            <Route path="/users" element={<UsersPage />} />
+          </Route>
         </Route>
       </Route>
 

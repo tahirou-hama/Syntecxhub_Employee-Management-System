@@ -9,19 +9,46 @@ import {
 } from '../controllers/categoryController.js';
 
 import authenticateAdmin from '../middleware/authMiddleware.js';
+import authorize from '../middleware/authorize.js';
+import { PERMISSIONS } from '../constants/roles.js';
 
 const router = Router();
 
-// All category endpoints require admin authentication.
-router.use(authenticateAdmin);
+// View categories: all four roles.
+router.get(
+  '/',
+  authenticateAdmin,
+  authorize(PERMISSIONS.CATEGORIES_READ),
+  getCategories
+);
 
-// Read categories
-router.get('/', getCategories);
-router.get('/:id', getCategoryById);
+router.get(
+  '/:id',
+  authenticateAdmin,
+  authorize(PERMISSIONS.CATEGORIES_READ),
+  getCategoryById
+);
 
-// Category management
-router.post('/', createCategory);
-router.put('/:id', updateCategory);
-router.delete('/:id', deleteCategory);
+// Manage categories: Super Admin and HR Manager.
+router.post(
+  '/',
+  authenticateAdmin,
+  authorize(PERMISSIONS.CATEGORIES_MANAGE),
+  createCategory
+);
+
+router.put(
+  '/:id',
+  authenticateAdmin,
+  authorize(PERMISSIONS.CATEGORIES_MANAGE),
+  updateCategory
+);
+
+router.delete(
+  '/:id',
+  authenticateAdmin,
+  authorize(PERMISSIONS.CATEGORIES_MANAGE),
+  deleteCategory
+);
 
 export default router;

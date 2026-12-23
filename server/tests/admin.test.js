@@ -1,7 +1,9 @@
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import Admin from '../src/models/Admin.js';
+import { ROLES } from '../src/constants/roles.js';
 
 const validAdmin = {
   name: 'System Administrator',
@@ -21,7 +23,7 @@ const assertValidationError = async (document, field) => {
 };
 
 test('Admin model', async (t) => {
-  await t.test('should accept a valid admin', async () => {
+  await t.test('should accept a valid account', async () => {
     const admin = new Admin(validAdmin);
 
     await admin.validate();
@@ -36,7 +38,7 @@ test('Admin model', async (t) => {
     assert.equal(admin.email, 'admin@example.com');
   });
 
-  await t.test('should require an admin name', async () => {
+  await t.test('should require an account name', async () => {
     const admin = new Admin({
       email: validAdmin.email,
       password: validAdmin.password,
@@ -63,13 +65,13 @@ test('Admin model', async (t) => {
     await assertValidationError(admin, 'email');
   });
 
-  await t.test('should default the role to admin', () => {
+  await t.test('should default new accounts to HR Staff', () => {
     const admin = new Admin(validAdmin);
 
-    assert.equal(admin.role, 'admin');
+    assert.equal(admin.role, ROLES.HR_STAFF);
   });
 
-  await t.test('should default new admins to active', () => {
+  await t.test('should default new accounts to active', () => {
     const admin = new Admin(validAdmin);
 
     assert.equal(admin.isActive, true);
@@ -79,7 +81,18 @@ test('Admin model', async (t) => {
     assert.equal(Admin.schema.path('password').options.select, false);
   });
 
-  await t.test('should reject roles other than admin', async () => {
+  await t.test('should accept all four supported roles', async () => {
+    for (const role of Object.values(ROLES)) {
+      const admin = new Admin({
+        ...validAdmin,
+        role,
+      });
+
+      await admin.validate();
+    }
+  });
+
+  await t.test('should reject unsupported roles', async () => {
     const admin = new Admin({
       ...validAdmin,
       role: 'employee',

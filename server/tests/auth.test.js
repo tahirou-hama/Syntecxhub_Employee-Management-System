@@ -6,12 +6,13 @@ import jwt from 'jsonwebtoken';
 import app from '../src/app.js';
 import Admin from '../src/models/Admin.js';
 import { env } from '../src/config/env.js';
+import { ROLES } from '../src/constants/roles.js';
 
 const testAdmin = {
   _id: '507f1f77bcf86cd799439011',
   name: 'Test Administrator',
   email: 'admin@example.com',
-  role: 'admin',
+  role: ROLES.SUPER_ADMIN,
   isActive: true,
   comparePassword: async () => true,
 };
@@ -20,7 +21,7 @@ const createToken = (options = {}) =>
   jwt.sign(
     {
       sub: testAdmin._id,
-      role: 'admin',
+      role: ROLES.SUPER_ADMIN,
     },
     env.jwtSecret,
     options
@@ -178,7 +179,7 @@ test('Authentication and protected API routes', async (t) => {
     const decoded = jwt.verify(token, env.jwtSecret);
 
     assert.equal(decoded.sub, testAdmin._id);
-    assert.equal(decoded.role, 'admin');
+    assert.equal(decoded.role, ROLES.SUPER_ADMIN);
   });
 
   await t.test('should reject an invalid JWT', async () => {
