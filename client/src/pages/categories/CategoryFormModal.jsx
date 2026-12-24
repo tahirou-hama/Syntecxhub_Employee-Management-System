@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, Tags } from 'lucide-react';
+import useModalAccessibility from "../../hooks/useModalAccessibility";
 
 function CategoryFormModal({
   initialData = null,
@@ -12,6 +13,7 @@ function CategoryFormModal({
     name: initialData?.name || '',
     description: initialData?.description || '',
   }));
+  const dialogRef = useModalAccessibility(onClose, submitting);
 
   const isEditing = Boolean(initialData);
 
@@ -47,6 +49,8 @@ function CategoryFormModal({
         aria-modal="true"
         aria-labelledby="category-modal-title"
         className="w-full max-w-lg rounded-2xl bg-white shadow-xl"
+        ref={dialogRef}
+        tabIndex={-1}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
           <div className="flex items-center gap-3">
@@ -109,7 +113,6 @@ function CategoryFormModal({
               required
               minLength={2}
               maxLength={60}
-              autoFocus
               disabled={submitting}
               className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
             />

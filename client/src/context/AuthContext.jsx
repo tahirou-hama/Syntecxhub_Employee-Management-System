@@ -1,13 +1,7 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
-
-import AuthContext from './AuthContext';
-import authService from '../services/authService';
+import AuthContext from "./AuthContext";
+import authService from "../services/authService";
 
 export function AuthProvider({ children }) {
   const [admin, setAdmin] = useState(null);
@@ -46,7 +40,7 @@ export function AuthProvider({ children }) {
     const authenticatedAdmin = response?.data?.admin;
 
     if (!authenticatedAdmin) {
-      throw new Error('The server returned an invalid login response.');
+      throw new Error("The server returned an invalid login response.");
     }
 
     setAdmin(authenticatedAdmin);
@@ -62,8 +56,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
-    await authService.logout();
-    setAdmin(null);
+    try {
+      await authService.logout();
+    } finally {
+      setAdmin(null);
+    }
   }, []);
 
   const value = useMemo(
@@ -75,12 +72,8 @@ export function AuthProvider({ children }) {
       updateAdmin,
       logout,
     }),
-    [admin, loading, login, updateAdmin, logout]
+    [admin, loading, login, updateAdmin, logout],
   );
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

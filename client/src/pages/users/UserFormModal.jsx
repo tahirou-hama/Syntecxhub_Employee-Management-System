@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { UserPlus, X } from "lucide-react";
 import { ROLES, ROLE_LABELS } from "../../constants/permissions";
+import useModalAccessibility from "../../hooks/useModalAccessibility";
 
 function UserFormModal({
   initialData = null,
@@ -20,20 +21,7 @@ function UserFormModal({
   }));
 
   const [validationError, setValidationError] = useState("");
-
-  useEffect(() => {
-    const handleEscape = (event) => {
-      if (event.key === "Escape" && !submitting) {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleEscape);
-
-    return () => {
-      window.removeEventListener("keydown", handleEscape);
-    };
-  }, [onClose, submitting]);
+  const dialogRef = useModalAccessibility(onClose, submitting);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -106,6 +94,8 @@ function UserFormModal({
         aria-modal="true"
         aria-labelledby="user-modal-title"
         className="w-full max-w-lg rounded-2xl bg-white shadow-xl"
+        ref={dialogRef}
+        tabIndex={-1}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
           <div className="flex items-center gap-3">
@@ -243,13 +233,12 @@ function UserFormModal({
               value={formData.role}
               onChange={handleChange}
               required
-              disabled={submitting}
+              disabled={submitting || !canChangeRole}
               className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
             >
               {Object.values(ROLES).map((role) => (
                 <option key={role} value={role}>
                   {ROLE_LABELS[role]}
-                  disabled={submitting || !canChangeRole}
                 </option>
               ))}
             </select>
@@ -260,7 +249,6 @@ function UserFormModal({
               </p>
             )}
           </div>
-
           <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
