@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import useModalAccessibility from "../useModalAccessibility";
@@ -105,5 +100,18 @@ describe("useModalAccessibility", () => {
     await user.tab({ shift: true });
 
     expect(lastAction).toHaveFocus();
+  });
+
+  it("restores focus to the previously focused element when the modal closes", () => {
+    const opener = document.createElement("button");
+    document.body.appendChild(opener);
+    opener.focus();
+
+    const { unmount } = render(<ModalHarness />);
+
+    unmount();
+
+    expect(opener).toHaveFocus();
+    opener.remove();
   });
 });
